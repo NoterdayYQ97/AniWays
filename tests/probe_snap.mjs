@@ -1,0 +1,25 @@
+import { launch, sleep } from './cdp.mjs';
+const { ev, shot, close, errors, send } = await launch();
+const log=(l,v)=>console.log(l,JSON.stringify(v));
+const getYKey = () => ev('(()=>{const ns=[...document.querySelectorAll(".kf-node")].filter(n=>n.dataset.el==="s1-title"&&n.dataset.prop==="y"); const n=ns.find(n=>Math.abs(+n.dataset.t-0.55)<.01)||ns[0]; if(!n) return null; const b=n.getBoundingClientRect(); return {x:b.x+b.width/2,y:b.y+b.height/2,t:+n.dataset.t,count:ns.length};})()');
+log('keys before', await ev('(()=>{const e=AniWays.getProject().slides[0].elements.find(e=>e.id==="s1-title"); return e.tracks.y.map(k=>k.t)})()'));
+let r = await getYKey(); log('node', r);
+await ev('(()=>{const n=[...document.querySelectorAll(".kf-node")].find(n=>n.dataset.el==="s1-title"&&n.dataset.prop==="y"&&Math.abs(+n.dataset.t-0.55)<.01); n.click();})()'); await sleep(80);
+log('after kf click', await ev('({t:AniWays.getTime(), frame:Math.round(AniWays.getTime()*60), sel:AniWays.getSelectedId(), selectedNodes:document.querySelectorAll(".kf-node.selected").length, selT:document.querySelector(".kf-node.selected")?.dataset.t, atPlayhead:document.querySelectorAll(".kf-node.at-playhead").length})'));
+// move playhead to 1.4 to have a snap target, keep key selected
+await ev('AniWays.seek(1.4)'); await sleep(60);
+r = await getYKey(); log('node after seek', r);
+const pps = await ev('(()=>{const r=document.querySelector(".tl-ruler").getBoundingClientRect(); return (r.width-6)/15;})()');
+console.log('pps', pps);
+const dx = (1.38 - 0.55) * pps;
+await send('Input.dispatchMouseEvent', {type:'mousePressed', x:r.x, y:r.y, button:'left', buttons:1, clickCount:1});
+await send('Input.dispatchMouseEvent', {type:'mouseMoved', x:r.x+dx, y:r.y, button:'left', buttons:1});
+await sleep(80);
+log('mid drag', await ev('(()=>{const e=AniWays.getProject().slides[0].elements.find(e=>e.id==="s1-title"); const g=document.getElementById("tlSnapGuide"); return {ys:e.tracks.y.map(k=>k.t), guideHidden:g.classList.contains("hidden"), guide:g.textContent, selected:document.querySelectorAll(".kf-node.selected").length, selT:document.querySelector(".kf-node.selected")?.dataset.t};})()'));
+await shot('snap-dragging.png');
+await send('Input.dispatchMouseEvent', {type:'mouseReleased', x:r.x+dx, y:r.y, button:'left', buttons:0, clickCount:1});
+await sleep(120);
+log('after drop', await ev('(()=>{const e=AniWays.getProject().slides[0].elements.find(e=>e.id==="s1-title"); const g=document.getElementById("tlSnapGuide"); return {ys:e.tracks.y.map(k=>k.t), yvals:e.tracks.y.map(k=>k.v), guideHidden:g.classList.contains("hidden"), sel:AniWays.getSelectedId(), t:AniWays.getTime(), frame:Math.round(AniWays.getTime()*60), selectedNodes:document.querySelectorAll(".kf-node.selected").length, toast:document.getElementById("toast").textContent};})()'));
+await shot('snap-after-drop.png');
+console.log('errors', errors.length);
+await close(); process.exit(0);

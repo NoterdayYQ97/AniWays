@@ -1,0 +1,196 @@
+<!doctype html>
+<!-- AniWays — Copyright 2026 NoterdayYQ97. Licensed under the GNU Affero General Public License, Version 3.0 (see LICENSE and NOTICE). -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AniWays v0.01</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="home" class="home">
+  <header class="home-top">
+    <div class="brand">
+      <span class="brand-mark">A</span>
+      <span class="brand-name">AniWays</span>
+      <span class="brand-ver">v0.01</span>
+    </div>
+    <div class="home-top-right">
+      <span class="home-top-note">LOCAL-FIRST&nbsp;&nbsp;·&nbsp;&nbsp;不上传任何文件</span>
+      <button class="home-settings" data-action="open-settings" id="homeSettings" title="设置与更新">⚙ 设置</button>
+    </div>
+  </header>
+  <main class="home-main">
+    <div class="home-copy">
+      <div class="home-kicker">KEYFRAME DECK STUDIO</div>
+      <h1 class="home-title">让每一页，<br>都动起来。</h1>
+      <p class="home-sub">用剪辑的时间轴做演示。没有账号，没有云端，<br>就在这个浏览器里。</p>
+      <div class="home-actions">
+        <button class="home-new" data-action="home-new">＋ 新建空白草稿</button>
+        <button class="home-open" data-action="home-open">打开项目 JSON</button>
+      </div>
+      <div class="home-recent" id="homeRecent"></div>
+      <button class="home-demo" data-action="home-demo">没有灵感？先看示例稿 →</button>
+    </div>
+    <div class="home-art" aria-hidden="true">
+      <div class="home-card back2"></div>
+      <div class="home-card back1"></div>
+      <div class="home-card front">
+        <div class="hc-top"><span class="hc-dot"></span><span>AniWays · 01</span></div>
+        <div class="hc-title">把时间轴，<br>当成你的分镜表。</div>
+        <div class="hc-bars"><span></span><span></span><span></span></div>
+        <div class="hc-foot"><span>1920 × 1080</span><span>◆ &nbsp;keyframes</span></div>
+      </div>
+    </div>
+  </main>
+  <footer class="home-foot">
+    <span>AniWays v0.01</span>
+    <span>本地草稿 · 字体 MiSans · 不上传任何资料</span>
+  </footer>
+</div>
+
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="tb-left">
+      <div class="brand" title="AniWays — 用剪辑的方式做演示">
+        <span class="brand-mark">A</span>
+        <span class="brand-name">AniWays</span>
+        <span class="brand-ver">v0.01</span>
+      </div>
+      <button class="btn btn-menu" id="btnMenu" data-action="menu">☰&nbsp;菜单</button>
+    </div>
+    <div class="tb-center">
+      <input id="projectName" class="project-name" aria-label="草稿名称" spellcheck="false" autocomplete="off">
+    </div>
+    <div class="tb-right">
+      <span class="autosave"><span class="save-dot"></span><span id="saveLabel">已保存</span></span>
+      <button class="btn btn-present" data-action="present">▶&nbsp;演示</button>
+      <button class="btn primary" data-action="export-html">导出 HTML</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <nav class="rail" id="rail" aria-label="素材与工具"></nav>
+    <aside class="panel left" id="leftPanel"></aside>
+    <div class="v-resizer" id="leftResizer" data-resize="left" title="拖动调整左栏宽度 · 双击复位"></div>
+    <main class="center">
+      <div class="player-head">
+        <div class="player-head-left"><span class="player-dot"></span><span id="playerTitle">播放器</span></div>
+        <div class="player-meta" id="playerMeta">16:9 · 1920 × 1080</div>
+      </div>
+      <div class="stage-viewport" id="stageViewport">
+        <div class="stage-shell" id="stageShell"><div class="stage" id="stage"></div></div>
+      </div>
+      <div class="player-foot">
+        <div class="transport">
+          <button class="transport-btn" data-action="prev" title="上一页">⏮</button>
+          <button class="transport-btn play-btn" data-action="play" id="btnPlay" title="播放 / 暂停（空格）">▶</button>
+          <button class="transport-btn" data-action="next" title="下一页">⏭</button>
+        </div>
+        <div class="timecode" id="timecode">00:00.00 / 00:00.00</div>
+        <div class="player-hint">← → 逐帧 60fps · 空格 播放 · F5 演示</div>
+      </div>
+    </main>
+    <div class="v-resizer" id="rightResizer" data-resize="right" title="拖动调整右栏宽度 · 双击复位"></div>
+    <aside class="panel right" id="rightPanel"></aside>
+  </div>
+
+  <section class="timeline" id="timeline">
+    <div class="h-resizer" id="timelineResizer" data-resize="timeline" title="拖动调整时间轴高度 · 双击复位"></div>
+    <div class="tl-toolbar">
+      <div class="tt-left">
+        <button class="icon-btn" data-action="undo" id="btnUndo" title="撤销 (Ctrl+Z)">↶</button>
+        <button class="icon-btn" data-action="redo" id="btnRedo" title="重做 (Ctrl+Shift+Z)">↷</button>
+        <span class="tt-sep"></span>
+        <button class="btn small" data-action="add-slide">＋ 新建页</button>
+        <button class="btn small danger" data-action="delete-slide" id="btnDeleteSlide">删除本页</button>
+        <button class="btn small" data-action="make-loop" id="btnMakeLoop" disabled title="按住 Ctrl 点选至少两个关键帧（同一个元素），或左键拖空白框选">▣ 做成动画组合</button>
+        <span class="tt-hint" id="loopHint">Ctrl 点关键帧多选 · 左键拖空白框选</span>
+      </div>
+      <div class="tt-right">
+        <span class="tt-zoom-label">缩放</span>
+        <input id="zoomSlider" type="range" min="1" max="4" step="0.1" value="1">
+        <span id="zoomLabel">100%</span>
+        <button class="btn small" data-action="zoom-fit">适应</button>
+      </div>
+    </div>
+    <div class="tl-scroll" id="tlScroll"><div class="tl-content" id="tlContent"></div></div>
+  </section>
+</div>
+
+<div id="menuPopover" class="popover hidden" role="menu">
+  <button class="menu-item" data-action="new-project"><span>＋</span>新建空白草稿</button>
+  <button class="menu-item" data-action="reset-demo"><span>↺</span>重置为示例稿</button>
+  <button class="menu-item" data-action="go-home"><span>⌂</span>回到首页</button>
+  <div class="menu-sep"></div>
+  <button class="menu-item" data-action="export-html"><span>⤓</span>导出 HTML 演示</button>
+  <button class="menu-item" data-action="export-project"><span>⇩</span>保存项目 JSON</button>
+  <button class="menu-item" data-action="import-project"><span>⇧</span>打开项目 JSON</button>
+  <div class="menu-sep"></div>
+  <button class="menu-item" data-action="open-settings"><span>⚙</span>设置与更新</button>
+  <button class="menu-item" data-action="show-shortcuts"><span>⌨</span>快捷键</button>
+</div>
+
+<div id="presentOverlay" class="present hidden">
+  <div id="presentViewport"><div id="presentShell"><div id="presentStage" class="stage"></div></div></div>
+  <div class="present-top"><span class="present-brand">AniWays</span><span class="present-count" id="presentCount"></span></div>
+  <div class="present-hint" id="presentHint">← → 翻页 · 空格 暂停 / 继续 · Esc 退出</div>
+  <div class="present-progress"><div id="presentProgressBar"></div></div>
+</div>
+
+<div id="shortcutsModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head"><span>快捷键 · v0.01</span><button class="modal-x" data-action="close-shortcuts">✕</button></div>
+    <div class="modal-grid">
+      <span>空格</span><span>播放 / 暂停</span>
+      <span>F5</span><span>从第一页开始演示</span>
+      <span>← / →</span><span>演示时翻页</span>
+      <span>Delete / Backspace</span><span>删除选中元素</span>
+      <span>← / →（未选中）</span><span>前进 / 后退 1 帧（60fps；帧号从 0 起）</span>
+      <span>方向键（已选中）</span><span>微移选中元素（Shift = 10px）</span>
+      <span>拖动分隔条</span><span>调左栏 / 右栏宽度、时间轴高度；双击复位</span>
+      <span>Ctrl + 左键点关键帧</span><span>多选 / 取消选（范围需要同一个元素的至少两个关键帧）</span>
+      <span>左键拖动空白处</span><span>框选关键帧（拖出矩形；Ctrl 可加选）</span>
+      <span>拖动关键帧</span><span>横向移动并吸附其他关键帧 / 播放头 / 页边界；Alt 关闭磁吸</span>
+      <span>Ctrl + Z / Ctrl + Shift + Z</span><span>撤销 / 重做</span>
+      <span>Esc</span><span>取消选择 / 退出演示</span>
+      <span>双击文字</span><span>跳到右侧文字输入框</span>
+    </div>
+    <p class="modal-foot">v0.01 先做基础编辑器：画布、图层、页轨、元素关键帧、演示与 HTML 导出。之后再加更多。</p>
+  </div>
+</div>
+
+
+<div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal-card settings-card">
+    <div class="modal-head"><span id="settingsTitle">设置与更新 · v0.01</span><button class="modal-x" data-action="close-settings" aria-label="关闭设置">✕</button></div>
+    <section class="set-sec">
+      <div class="set-h">版本与更新</div>
+      <p class="set-desc">从 GitHub 检查有没有比当前 v0.01 更新的发布版本。检查只读公开版本信息，不会在后台下载或替换文件。</p>
+      <div class="set-update-row">
+        <button class="btn small" data-action="check-update" id="btnCheckUpdate">检查更新</button>
+        <span id="updateStatus" class="set-status" role="status" aria-live="polite">尚未检查。当前版本 v0.01。</span>
+      </div>
+      <label class="set-check"><input type="checkbox" id="autoUpdate" checked> 打开应用时自动检查（最多每 6 小时一次）</label>
+      <a id="updateLink" class="set-link hidden" target="_blank" rel="noopener">查看 GitHub 发布页 →</a>
+      <p class="set-desc" style="margin-top:7px">当前是纯前端离线版；发现新版本后会提示并给出发布页链接，下载新版替换旧文件即可。浏览器不会自动替换本机文件。</p>
+    </section>
+    <section class="set-sec">
+      <div class="set-h">数据与隐私</div>
+      <p class="set-desc">草稿、面板尺寸和更新设置只保存在这台电脑的浏览器里（localStorage），不上传。换电脑或清站点数据前，请先在菜单里「保存项目 JSON」。</p>
+    </section>
+    <section class="set-sec">
+      <div class="set-h">关于</div>
+      <p class="set-desc">AniWays v0.01 · 用剪辑软件的方式做演示。纯前端、零依赖、离线可运行。代码许可证：AGPL-3.0；MiSans 字体另有自己的许可。</p>
+      <p class="set-links"><a href="https://github.com/NoterdayYQ97/AniWays" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/NoterdayYQ97/AniWays/blob/main/LICENSE" target="_blank" rel="noopener">许可证</a> · <a href="https://github.com/NoterdayYQ97/AniWays/releases" target="_blank" rel="noopener">发布页</a></p>
+    </section>
+    <p class="modal-foot">更新检查只读取 GitHub 的公开版本信息，不登录、不发草稿。检查失败不影响离线使用。</p>
+  </div>
+</div>
+
+<input id="assetFile" type="file" accept="image/*" multiple hidden>
+<input id="projectFile" type="file" accept=".json,application/json" hidden>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>

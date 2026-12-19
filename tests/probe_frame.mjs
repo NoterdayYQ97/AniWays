@@ -1,0 +1,21 @@
+import { launch, sleep } from './cdp.mjs';
+const { ev, shot, close, errors } = await launch();
+const log=(l,v)=>console.log(l,JSON.stringify(v));
+log('start', await ev('({time:AniWays.getTime(), sel:AniWays.getSelectedId(), tc:document.getElementById("timecode").textContent})'));
+const before = await ev('JSON.stringify(AniWays.getProject())');
+await ev('document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true}))'); await sleep(50);
+log('after right', await ev('({time:AniWays.getTime(), frame: Math.round(AniWays.getTime()*60), sel:AniWays.getSelectedId(), idx:AniWays.getSlideIndex(), tc:document.getElementById("timecode").textContent})'));
+await ev('document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true}))'); await sleep(30);
+log('after right2', await ev('({frame: Math.round(AniWays.getTime()*60), t:AniWays.getTime()})'));
+await ev('document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowLeft",bubbles:true}))'); await sleep(30);
+await ev('document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowLeft",bubbles:true}))'); await sleep(30);
+log('back left x2', await ev('({frame: Math.round(AniWays.getTime()*60), t:AniWays.getTime()})'));
+log('project unchanged?', (await ev('JSON.stringify(AniWays.getProject())')) === before);
+// frame boundary crossing: 5.0 - 1/60 then right -> exact 5.0 => slide 2
+await ev('AniWays.seek(5 - 1/60)'); await sleep(30);
+log('before boundary', await ev('({idx:AniWays.getSlideIndex(), frame:Math.round(AniWays.getTime()*60), t:AniWays.getTime()})'));
+await ev('document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true}))'); await sleep(60);
+log('after step into slide2', await ev('({idx:AniWays.getSlideIndex(), frame:Math.round(AniWays.getTime()*60), t:AniWays.getTime(), sel:AniWays.getSelectedId()})'));
+await shot('frame-step.png');
+console.log('errors', errors.length);
+await close(); process.exit(0);

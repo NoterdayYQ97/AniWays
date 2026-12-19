@@ -1,0 +1,17 @@
+import { launch, sleep } from './cdp.mjs';
+const { ev, close, errors, send } = await launch();
+const log=(l,v)=>console.log(l,JSON.stringify(v));
+await ev('AniWays.seek(1.4)');
+const r=await ev('(()=>{const n=[...document.querySelectorAll(".kf-node")].find(n=>n.dataset.el==="s1-title"&&n.dataset.prop==="y"&&Math.abs(+n.dataset.t-.55)<.01); const b=n.getBoundingClientRect(); return {x:b.x+b.width/2,y:b.y+b.height/2};})()');
+const pps=await ev('(()=>{const r=document.querySelector(".tl-ruler").getBoundingClientRect(); return (r.width-6)/15;})()');
+const dx=(1.38-.55)*pps;
+await send('Input.dispatchMouseEvent', {type:'mousePressed', x:r.x, y:r.y, button:'left', buttons:1, clickCount:1, modifiers:1});
+await send('Input.dispatchMouseEvent', {type:'mouseMoved', x:r.x+dx, y:r.y, button:'left', buttons:1, modifiers:1});
+await sleep(60);
+await send('Input.dispatchMouseEvent', {type:'mouseReleased', x:r.x+dx, y:r.y, button:'left', buttons:0, clickCount:1, modifiers:1});
+await sleep(100);
+log('after alt drag', await ev('(()=>{const e=AniWays.getProject().slides[0].elements.find(e=>e.id==="s1-title"); return {ys:e.tracks.y.map(k=>k.t), frames:e.tracks.y.map(k=>Math.round(k.t*60)), guideHidden:document.getElementById("tlSnapGuide").classList.contains("hidden"), toast:document.getElementById("toast").textContent, time:AniWays.getTime()}})()'));
+await ev('document.getElementById("btnUndo").click()'); await sleep(80);
+log('after undo', await ev('(()=>{const e=AniWays.getProject().slides[0].elements.find(e=>e.id==="s1-title"); return {ys:e.tracks.y.map(k=>k.t), time:AniWays.getTime()}})()'));
+console.log('errors', errors.length);
+await close(); process.exit(0);
