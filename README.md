@@ -110,6 +110,8 @@ node tests/probe_snap2.mjs      # 按住 Alt 关闭磁吸、仍按 60fps 帧对�
 node tests/probe_loop1.mjs      # Ctrl 点选两个关键帧 → 做成动画组合
 node tests/probe_ctrlsel.mjs     # Ctrl 点选/取消、左键框选、范围高亮
 node tests/probe_rulermq.mjs    # 点空白清选区并移播放头、拖标尺仍移播放头
+node tests/probe_update.mjs      # 设置弹窗、模拟新版本提示、失败提示、关闭自动检查
+node tests/probe_update_live.mjs # 真实 GitHub Release 自动检查 latest 与当前一致
 node tests/probe_loop2.mjs      # 2×/页尾吸附、候选框、继续拖时结束帧消失、松手重现、只能向后
 node tests/probe_loop3.mjs      # 2× 边界跳回起始值、非整数倍长度与自动结束值
 node tests/probe_font_embed.mjs # HTML 导出内嵌 16MB MiSans，导出页字体 loaded
@@ -152,6 +154,8 @@ node tests/probe3.mjs           # 拖拽 / 撤销重做 / 播放 / 演示 / 导�
 
 
 ## 设置与更新
+
+![设置与更新](screenshots/settings.png)
 
 - 入口：首页右上角「⚙ 设置」，或编辑器菜单 →「设置与更新」。
 - 打开应用时自动检查一次 GitHub Releases（`api.github.com/repos/NoterdayYQ97/AniWays/releases/latest`，最多每 6 小时一次，可在设置里关）。API 不通时退回读取 GitHub main 分支里的 `version.json`。
